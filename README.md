@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # LinkShield V2 — Stages 1 and 2
 
 LinkShield remains a passive URL-analysis tool served by its built-in Java HTTP server. The existing `POST /api/scan` route and request format are retained; existing report properties and Java protections remain, with additive domain-classification fields. Scans are local-only: the submitted URL is not opened, resolved, or sent to threat-intelligence services.
@@ -48,3 +49,6 @@ java -cp out LinkShieldServer
 ```
 
 Then open `http://localhost:8080`. Stop the server with `Ctrl+C`. Keep the `web/` folder beside the Java sources; it contains the UI and vendored offline PSL snapshot.
+=======
+# Linkshield-url-analyzer
+>>>>>>> 97dc02f47148ff9ced1e5d58d64c5dec2a033cf3
