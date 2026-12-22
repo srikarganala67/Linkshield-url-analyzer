@@ -1,45 +1,72 @@
-<<<<<<< HEAD
-# LinkShield V2 — Stages 1 and 2
+# LinkShield
 
-LinkShield remains a passive URL-analysis tool served by its built-in Java HTTP server. The existing `POST /api/scan` route and request format are retained; existing report properties and Java protections remain, with additive domain-classification fields. Scans are local-only: the submitted URL is not opened, resolved, or sent to threat-intelligence services.
+LinkShield is a passive URL-analysis tool that inspects a supplied HTTP or HTTPS URL using local Java rules and an offline Public Suffix List. It provides an explanation-focused web interface and a command-line interface for reviewing URL structure, hostname/domain data, IP address classes, percent encoding, configured keywords, ports, parameters, and redirects.
 
-## Stage 1
+LinkShield does not open or contact the submitted destination. It does not use DNS resolution, threat-intelligence services, or external reputation feeds.
 
-The same-page experience now starts with a full-screen black/red landing screen and transitions into the retained scanner workspace. The report remains text-node rendered (`textContent`/text nodes). An original Three.js scene uses a custom metallic shield, two linked rings, red rim lighting, orbit rings and subtle particles. Three.js is pinned to cdnjs `0.160.0`; reduced-motion, mobile sizing, visibility pausing and a CSS fallback are included.
+## Screenshots
 
-## Stage 2
+![LinkShield landing page](screenshots/landing-desktop.png)
 
-`AddressClassifier.java` is the shared, DNS-free parser/classifier used by URL parsing, domain analysis and URL findings. IPv4 accepts conventional dotted decimal and legacy 1–4 component decimal, hexadecimal (`0x`) and octal (leading zero) forms, then canonicalizes them to dotted decimal before classification. IPv6 is parsed locally and classified as loopback, unspecified, private-use ULA, link-local, IPv4-mapped, or other. IPv4-mapped IPv6 results also expose the embedded IPv4 value. No address parsing path performs DNS or network access.
+![LinkShield scanner workspace](screenshots/workspace-desktop-full.png)
 
-Hostnames are normalized to lowercase ASCII A-labels using Java IDN conversion with STD3 validation. ASCII underscore labels are accepted when their characters and lengths meet the parser’s hostname rules; malformed labels, unsafe delimiters, and numeric-ending malformed IPv4 candidates are rejected. The original URL string remains available for URL-structure findings.
+<details>
+<summary>More screenshots</summary>
 
-`web/public_suffix_list.dat` is the official Public Suffix List, including its ICANN and PRIVATE sections. The vendored copy retains the upstream header and is versioned `2026-12-21_22-43-41_UTC` (upstream commit `d729554e29b6cf14f822b83daea8bcfd79b81df3`), retrieved from `https://publicsuffix.org/list/public_suffix_list.dat` on 2026-12-22. Its license is the Mozilla Public License 2.0 (MPL-2.0); the complete license text is included at `web/licenses/MPL-2.0.txt`. `PublicSuffixList.java` loads this local snapshot only and applies exact, wildcard and exception rules, plus the PSL implicit default rule. The snapshot is not auto-updated and does not imply live domain inspection.
+![LinkShield landing page on mobile](screenshots/landing-mobile.png)
 
-The existing report now includes address family, address category, canonical address and PSL snapshot version in the `domain` object; existing API properties are retained. The workspace displays address classification and snapshot version. User-information URLs containing one or more `@` characters continue to be parsed, analysed and flagged rather than rejected.
+![LinkShield scanner workspace on mobile](screenshots/workspace-mobile-full.png)
 
-## Changed files
+</details>
 
-- `AddressClassifier.java` — shared IP parsing/classification and hostname/IDN normalization.
-- `PublicSuffixList.java`, `web/public_suffix_list.dat`, `web/licenses/MPL-2.0.txt` — offline PSL matching, official snapshot and license.
-- `Urlparser.java`, `DomainAnalyser.java`, `UrlAnalyser.java`, `LinkShieldServer.java` — parsing, shared classification, domain analysis, findings and additive report fields.
-- `LinkShieldTests.java`, `StructureAnalyser.java` — regression tests and authority/port analysis fixes.
-- `web/index.html`, `web/script.js`, `web/style.css`, `web/hero3d.js` — Stage 1 UI and Stage 2 report fields.
-- `screenshots/` — desktop and mobile captures for landing and full scanner/report screens.
-- `README.md` — implementation notes, PSL provenance, test record and run instructions.
+## Features
 
-## Verification run
+- **Web workspace:** Submit a URL and receive a structured investigation report.
+- **Command-line scanner:** Run the same analysis engine from the terminal.
+- **Local-only analysis:** The destination is never opened or contacted.
+- **Hostname and domain intelligence:** IDNA normalization, registered-domain extraction, subdomain detection, and PSL-based suffix matching.
+- **IP address analysis:** DNS-free classification of IPv4, IPv6, loopback, private, link-local, unspecified, and IPv4-mapped addresses.
+- **Legacy IPv4 support:** Recognizes conventional and legacy decimal, hexadecimal, and octal textual forms.
+- **URL structure checks:** Authority/user information, ports, query parameters, duplicate parameters, and redirect-like parameters.
+- **Explainable findings:** Each result includes evidence, limitations, confidence, and a recommendation.
+- **Responsive interface:** Desktop and mobile layouts with a CSS fallback for unavailable WebGL.
+- **Vendored Public Suffix List:** Domain-suffix decisions use a local snapshot, not a live lookup.
 
-The baseline Stage 1 test run passed all 7 supplied tests. The final Stage 2 `javac -d out *.java` build succeeded and `java -cp out LinkShieldTests` passed all 53 tests (0 failures), covering IPv4 decimal/hex/octal variants and invalid numeric hosts, IPv6 categories, mapped-address canonicalization, PSL exact/private/wildcard/exception/default behavior, underscore/IDN hostnames, authority userinfo and explicit ports. The same 53 tests also passed when launched from `/tmp`, verifying PSL lookup from the compiled-class location. `node --check web/script.js` and `node --check web/hero3d.js` passed. Local HTTP checks passed for legacy IPv4, mapped IPv6, IDN/underscore and multiple-`@` userinfo inputs; invalid Host and Content-Type requests returned 403 and an oversized request returned 413. The refreshed ZIP is verified with `unzip -t` and excludes compiled `.class` files.
+## Requirements
 
-The previous Stage 1 browser checks also passed: desktop/mobile Chromium rendering, actual WebGL initialization, local `@`-userinfo analysis, text-only clipboard behavior, screen navigation, and CSS fallback operation with the CDN/WebGL disabled.
+- JDK 11 or newer
+- A modern web browser
+- Port `8080` available locally
 
-## Not run
+No Java dependencies or package manager are required.
 
-Native Windows CMD execution, a cross-browser matrix and an assistive-technology audit were not available/performed. Launch the built-in server from the extracted project directory so its `web/` static files resolve correctly; the PSL loader itself resolves the vendored file relative to either the working directory or compiled classes. No scanned destination was contacted during these checks.
+## Quick Start
 
-## Windows CMD: compile, test and run
+Run all commands from the repository root.
 
-Run these commands from the extracted project directory in Command Prompt, with a JDK installed and `javac` on `PATH`:
+### Web interface
+
+```bash
+mkdir -p out
+javac -d out *.java
+java -cp out LinkShieldServer
+```
+
+Open [http://localhost:8080](http://localhost:8080).
+
+Press `Ctrl+C` to stop the server.
+
+### Command-line interface
+
+```bash
+mkdir -p out
+javac -d out *.java
+java -cp out Main
+```
+
+Enter a complete URL when prompted.
+
+### Windows Command Prompt
 
 ```bat
 if not exist out mkdir out
@@ -48,7 +75,129 @@ java -cp out LinkShieldTests
 java -cp out LinkShieldServer
 ```
 
-Then open `http://localhost:8080`. Stop the server with `Ctrl+C`. Keep the `web/` folder beside the Java sources; it contains the UI and vendored offline PSL snapshot.
-=======
-# Linkshield-url-analyzer
->>>>>>> 97dc02f47148ff9ced1e5d58d64c5dec2a033cf3
+Stop the server with `Ctrl+C`.
+
+## Running Tests
+
+```bash
+mkdir -p out
+javac -d out *.java
+java -cp out LinkShieldTests
+```
+
+The test suite covers URL parsing, IPv4 and IPv6 classification, IDNA hostnames, underscored DNS labels, public-suffix exact/wildcard/exception/private rules, authority user information, ports, and escaped control characters.
+
+## JSON API
+
+The server exposes a local analysis endpoint:
+
+```text
+POST http://localhost:8080/api/scan
+Content-Type: application/json
+```
+
+Example request:
+
+```bash
+curl -X POST http://localhost:8080/api/scan \
+  -H "Host: localhost:8080" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com/login?redirect=https%3A%2F%2Fexample.net"}'
+```
+
+Example response shape:
+
+```json
+{
+  "url": "https://example.com/login?redirect=https%3A%2F%2Fexample.net",
+  "hostname": "example.com",
+  "score": 3,
+  "assessment": {
+    "label": "MULTIPLE INDICATORS DETECTED",
+    "description": "This assessment reflects configured warning indicators..."
+  },
+  "domain": {
+    "hostname": "example.com",
+    "registeredDomain": "example.com",
+    "publicSuffix": ".com",
+    "subdomain": "None",
+    "suffixKnown": true,
+    "isIPAddress": false,
+    "ipFamily": "NONE",
+    "ipCategory": "NOT_IP",
+    "canonicalAddress": "",
+    "pslVersion": "..."
+  },
+  "structure": {
+    "parameterCount": 1,
+    "parameterNames": ["redirect"]
+  },
+  "findings": [
+    {
+      "ruleId": "KEYWORD_LOGIN",
+      "severity": "LOW",
+      "evidenceType": "TEXTUAL PATTERN MATCH",
+      "confidence": "HIGH",
+      "points": 1
+    }
+  ],
+  "limitations": []
+}
+```
+
+The API is restricted to `localhost` or `127.0.0.1`, only accepts JSON `POST` requests, and limits request bodies to 16 KB.
+
+## How It Works
+
+1. `Urlparser` validates the HTTP/HTTPS URL and parses the authority.
+2. `AddressClassifier` normalizes hostnames and classifies IP literals without network access.
+3. `DomainAnalyser` identifies public suffixes and registered domains using the vendored PSL.
+4. `UrlAnalyser` runs transport, hostname, encoding, keyword, and length checks.
+5. `StructureAnalyser` inspects ports, user information, query parameters, and redirect-like parameters.
+6. `LinkShieldServer` serves the web interface and converts the findings to JSON.
+
+The browser renders report values as text nodes and does not execute report content as HTML.
+
+## Project Layout
+
+```text
+.
+├── AddressClassifier.java       # IDNA, IPv4, and IPv6 normalization/classification
+├── ConfidenceAnalyser.java      # Observation-confidence reporting
+├── DomainAnalyser.java          # Registered-domain and subdomain analysis
+├── EvidenceEngine.java          # Evidence classification
+├── ExplanationEngine.java       # CLI finding presentation
+├── Finding.java                 # Finding data model
+├── LinkShieldServer.java        # HTTP server and JSON API
+├── LinkShieldTests.java         # Local regression tests
+├── Main.java                    # Interactive CLI
+├── PublicSuffixList.java        # Offline PSL implementation
+├── StructureAnalyser.java       # Authority, port, and query analysis
+├── UrlAnalyser.java             # Main Java analysis engine
+├── Urlparser.java               # HTTP/HTTPS URL and authority parsing
+├── web/
+│   ├── index.html               # Web interface
+│   ├── style.css                # Responsive interface styles
+│   ├── script.js                # API and report rendering
+│   ├── hero3d.js                # Optional Three.js shield scene
+│   └── public_suffix_list.dat   # Vendored Public Suffix List
+└── screenshots/
+```
+
+## Public Suffix List
+
+The bundled `web/public_suffix_list.dat` is the Mozilla Public Suffix List and is used entirely offline. It supports exact, wildcard, exception, private-domain, and implicit-default rules.
+
+The snapshot is not automatically updated. LinkShield also includes the MPL-2.0 license in `web/licenses/MPL-2.0.txt`.
+
+## Important Limitations
+
+- LinkShield provides heuristic observations, not a definitive phishing or malware verdict.
+- No warning indicators do **not** guarantee that a URL is safe.
+- A warning indicator does not prove that the destination is malicious.
+- The score and assessment describe configured local rules only.
+- The PSL identifies suffix/registered-domain structure; it does not establish ownership or current control.
+- A URL may contain legitimate login, account, redirect, or verification terms.
+- The tool does not inspect page content, TLS certificates, redirects, DNS, reputation data, or live network state.
+
+Use findings as a starting point for investigation and verify an unknown destination through trusted sources.
