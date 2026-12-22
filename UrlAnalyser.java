@@ -13,6 +13,7 @@ public class UrlAnalyser {
 
     private DomainAnalyser domainAnalyser;
     private StructureAnalyser structureAnalyser;
+    private TrackerAnalyser trackerAnalyser;
 
     public void analyze(Urlparser url) {
 
@@ -20,6 +21,7 @@ public class UrlAnalyser {
         score = 0;
         domainAnalyser = null;
         structureAnalyser = null;
+        trackerAnalyser = null;
 
         if (url == null || url.getHost() == null ||
                 url.getHost().isEmpty()) {
@@ -230,6 +232,16 @@ public class UrlAnalyser {
             findings.add(finding);
             score += finding.getPoints();
         }
+
+        // 9. PASSIVE TRACKING / IP-LOGGER INDICATORS
+
+        trackerAnalyser = new TrackerAnalyser();
+        trackerAnalyser.analyze(original, hostname);
+
+        for (Finding finding : trackerAnalyser.getFindings()) {
+            findings.add(finding);
+            score += finding.getPoints();
+        }
     }
 
     // KEYWORD DETECTION
@@ -408,12 +420,16 @@ public class UrlAnalyser {
         return structureAnalyser;
     }
 
+    public TrackerAnalyser getTrackerAnalyser() {
+        return trackerAnalyser;
+    }
+
     // UPDATED ASSESSMENT
 
     public String getAssessment() {
 
         if (score == 0) {
-            return "NO CONFIGURED WARNING INDICATORS";
+            return "NO KNOWN INDICATORS DETECTED";
         }
 
         if (score <= 1) {

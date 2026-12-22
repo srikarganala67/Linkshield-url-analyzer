@@ -5,6 +5,13 @@ public class LinkShieldTests {
         check("normal URL", parses("https://example.com"));
         check("plain text rejected", !parses("hello-world"));
         check("empty rejected", !parses(""));
+        check("known IP logger domain flagged", has("https://iplogger.org/1", "TRACKER_KNOWN_SERVICE"));
+        check("known logger subdomain flagged", has("https://sub.grabify.link/a", "TRACKER_KNOWN_SERVICE"));
+        check("logger-like hostname label flagged", has("https://iplogger.example.test/a", "TRACKER_HOSTNAME_PATTERN"));
+        check("logger path is weak indicator", has("https://example.com/track/collect", "TRACKER_PATH_PATTERN"));
+        check("ordinary campaign parameter is not known logger", !has("https://example.com/?utm_source=newsletter", "TRACKER_KNOWN_SERVICE"));
+        check("zero findings is not a safety verdict",
+            assessment("https://example.com").equals("NO KNOWN INDICATORS DETECTED"));
         check("@ trick explained", has("https://paypal.com@evil.com/", "STRUCTURE_AUTHORITY_001"));
         check("multiple @ characters in userinfo are explained", has("http://a@b@evil.com/", "STRUCTURE_AUTHORITY_001"));
         check("userinfo with password and non-default port is analysed", has("https://alice:secret@example.com:8443/path", "STRUCTURE_PORT_001")
@@ -85,6 +92,14 @@ public class LinkShieldTests {
         UrlAnalyser analyser = new UrlAnalyser();
         analyser.analyze(parser);
         return analyser.getFindings().stream().anyMatch(f -> f.getRuleId().equals(rule));
+    }
+
+    private static String assessment(String url) {
+        Urlparser parser = new Urlparser();
+        if (!parser.parse(url)) return "INVALID";
+        UrlAnalyser analyser = new UrlAnalyser();
+        analyser.analyze(parser);
+        return analyser.getAssessment();
     }
 
     private static boolean hasEvidence(String url, String expectedText) {

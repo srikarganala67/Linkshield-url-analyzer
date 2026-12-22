@@ -37,6 +37,10 @@ public class EvidenceEngine {
             return "URL STRUCTURE OBSERVATION";
         }
 
+        if (rule.startsWith("TRACKER_")) {
+            return "PASSIVE TRACKING INDICATOR";
+        }
+
         return "GENERAL HEURISTIC";
     }
 
@@ -67,6 +71,9 @@ public class EvidenceEngine {
 
             case "URL STRUCTURE OBSERVATION":
                 return "A structural property of the URL was examined.";
+
+            case "PASSIVE TRACKING INDICATOR":
+                return "A local hostname or path indicator suggested possible tracking or IP-logger terminology.";
 
             default:
                 return "A configured local analysis rule produced this finding.";

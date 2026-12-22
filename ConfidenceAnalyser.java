@@ -62,6 +62,10 @@ public class ConfidenceAnalyser {
 
                 return "HIGH";
 
+            case "TRACKER_KNOWN_SERVICE":
+
+                return "MODERATE";
+
             // ---------------------------------
             // MODERATE CONFIDENCE
             // Structural interpretations
@@ -70,6 +74,8 @@ public class ConfidenceAnalyser {
             case "HOSTNAME_002":
 
             case "STRUCTURE_001":
+            case "TRACKER_HOSTNAME_PATTERN":
+            case "TRACKER_PATH_PATTERN":
 
                 return "MODERATE";
 

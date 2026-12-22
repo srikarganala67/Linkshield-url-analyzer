@@ -112,6 +112,7 @@ public class LinkShieldServer {
 
         json.append("\"assessment\":{");
         add(json, "label", analyser.getAssessment()).append(",");
+        add(json, "status", analyser.getScore() > 0 ? "INDICATORS_FOUND" : "NO_KNOWN_INDICATORS").append(",");
         add(json, "description",
                 "This assessment reflects configured warning indicators, "
                 + "not a confirmed malicious or safe classification.");
@@ -206,9 +207,9 @@ public class LinkShieldServer {
         json.append("],");
 
         json.append("\"limitations\":[");
-        json.append("\"Threat intelligence has not been checked.\",");
+        json.append("\"Live threat intelligence has not been checked.\",");
         json.append("\"The destination website has not been opened.\",");
-        json.append("\"Analysis uses locally configured rules.\",");
+        json.append("\"Analysis uses local URL rules and a locally configured tracking-service indicator list.\",");
         json.append("\"A suspicious indicator does not prove malicious activity.\",");
         json.append("\"No warning indicators does not guarantee safety.\"");
         json.append("]");

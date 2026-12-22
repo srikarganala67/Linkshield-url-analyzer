@@ -1,3 +1,19 @@
-# Java compiled output
+# Java build output
+out/
+build/
+target/
+bin/
 *.class
-/out/
+*.jar
+
+# IDE / OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
