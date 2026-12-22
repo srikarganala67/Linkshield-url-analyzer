@@ -1027,7 +1027,7 @@ h1,h2,.assessment-value{font-family:Fraunces,Georgia,serif;letter-spacing:-.01em
 :focus-visible{outline:2px solid var(--amber);outline-offset:3px}
 
 
-/* LINKSHIELD V2 — cinematic entry and readable analysis workspace */
+/* LinkShield cinematic entry and readable analysis workspace */
 :root {
     --bg: #08090b;
     --bg-soft: #101114;

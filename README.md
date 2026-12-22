@@ -1,4 +1,4 @@
-# LinkShield V3
+# LinkShield
 
 LinkShield is a passive, explainable URL-analysis tool with a Java analysis engine and responsive browser interface. It inspects a supplied HTTP or HTTPS URL using local rules and a vendored Public Suffix List.
 
@@ -19,9 +19,9 @@ The destination is never opened or contacted. LinkShield does not perform DNS re
 
 </details>
 
-## V3 Feature
+## Passive Tracking Indicators
 
-V3 adds **passive tracking/IP-logger indicators**:
+LinkShield adds **passive tracking/IP-logger indicators**:
 
 - Matches hostnames against a conservative local list of commonly reported IP-logging services.
 - Detects hostname labels associated with IP logging or tracking.
@@ -91,7 +91,7 @@ javac -d out *.java
 java -cp out LinkShieldTests
 ```
 
-The suite covers URL validation, authority user information, IPv4/IPv6 classification, IDNA and underscore hostnames, public-suffix behavior, control-character escaping, and V3 passive tracker indicators.
+The suite covers URL validation, authority user information, IPv4/IPv6 classification, IDNA and underscore hostnames, public-suffix behavior, control-character escaping, and passive tracker indicators.
 
 ## JSON API
 
@@ -129,7 +129,7 @@ The API accepts only local `localhost` or `127.0.0.1` hosts, JSON `POST` request
 .
 ├── AddressClassifier.java       # IP and hostname normalization/classification
 ├── PublicSuffixList.java        # Offline PSL implementation
-├── TrackerAnalyser.java         # V3 passive tracking indicators
+├── TrackerAnalyser.java         # Passive tracking indicators
 ├── DomainAnalyser.java          # Registered-domain and subdomain analysis
 ├── UrlAnalyser.java             # Main analysis engine
 ├── Urlparser.java               # HTTP/HTTPS URL parsing
